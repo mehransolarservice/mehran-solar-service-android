@@ -3,7 +3,7 @@ name: Build Mehran Solar Service Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/shared-database-api]
 
 permissions:
   contents: read
