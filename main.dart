@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import 'lib/staff_portal.dart';
 
 const site = 'https://mehransolarservice.com';
 const api = '$site/wp-json/wp/v2';
@@ -124,7 +125,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int index = 0;
-  final pages = const [HomeTab(), PagesTab(), ServicesTab(), ArticlesTab(), ContactTab()];
+  final pages = const [HomeTab(), PagesTab(), ServicesTab(), ArticlesTab(), ContactTab(), StaffPortalTab()];
 
   @override
   Widget build(BuildContext context) {
@@ -139,6 +140,7 @@ class _MainShellState extends State<MainShell> {
           NavigationDestination(icon: Icon(Icons.handyman_outlined), selectedIcon: Icon(Icons.handyman), label: 'Services'),
           NavigationDestination(icon: Icon(Icons.article_outlined), selectedIcon: Icon(Icons.article), label: 'Blog'),
           NavigationDestination(icon: Icon(Icons.call_outlined), selectedIcon: Icon(Icons.call), label: 'Contact'),
+          NavigationDestination(icon: Icon(Icons.admin_panel_settings_outlined), selectedIcon: Icon(Icons.admin_panel_settings), label: 'Staff'),
         ],
       ),
     );
