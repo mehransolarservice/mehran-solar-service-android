@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Analyze app and shared API screens
+        run: dart analyze lib/main.dart lib/staff_portal.dart lib/shared_api.dart
+
       - name: Build release APK
         run: flutter build apk --release
 
