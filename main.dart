@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
@@ -311,7 +310,7 @@ class _ArticlesTabState extends State<ArticlesTab> {
                 Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(p.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: navy)),
                   const SizedBox(height: 8),
-                  Html(data: p.excerpt, style: {'body': Style(margin: Margins.zero)}),
+                  Text(p.excerpt.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll('&nbsp;', ' ').replaceAll('&amp;', '&'), maxLines: 4, overflow: TextOverflow.ellipsis),
                   TextButton.icon(onPressed: () => openLink(p.link), icon: const Icon(Icons.open_in_new), label: const Text('Read full article')),
                 ])),
               ]),
