@@ -16,8 +16,12 @@ const pale = Color(0xFFF4F7FA);
 
 Future<void> openLink(String value) async {
   final uri = Uri.parse(value);
-  if (await canLaunchUrl(uri)) {
+  // Android package visibility can make canLaunchUrl return false even when
+  // the browser/phone app is installed. Launch directly instead.
+  try {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    debugPrint('Could not open link: $value');
   }
 }
 
@@ -92,12 +96,18 @@ class MehranApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: pale,
-        colorScheme: ColorScheme.fromSeed(seedColor: navy, primary: navy),
+        scaffoldBackgroundColor: const Color(0xFFF3F6FA),
+        colorScheme: ColorScheme.fromSeed(seedColor: navy, primary: navy, secondary: solarGold),
         appBarTheme: const AppBarTheme(
           backgroundColor: navy,
           foregroundColor: Colors.white,
           centerTitle: false,
+          titleTextStyle: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white),
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white, elevation: 1,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          margin: const EdgeInsets.only(bottom: 12),
         ),
         fontFamily: 'Roboto',
       ),
@@ -157,11 +167,11 @@ class HomeTab extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Icon(Icons.solar_power, color: solarGold, size: 48),
                   const Spacer(),
-                  const Text('Solar Inverter Repair & Installation',
-                    style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800)),
+                  const Text('Reliable Solar & Inverter Solutions',
+                    style: TextStyle(color: Colors.white, fontSize: 25, height: 1.15, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 7),
-                  const Text('Professional technical services in Hyderabad',
-                    style: TextStyle(color: Colors.white70, fontSize: 14)),
+                  const Text('Inverter repair, VFD service aur solar installation in Hyderabad.',
+                    style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.4)),
                 ]),
               )),
             ]),
