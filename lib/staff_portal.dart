@@ -21,6 +21,8 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
   SharedApiPage? _quotes;
   bool _loading = false;
   String _error = '';
+  String _jobsError = '';
+  String _quotesError = '';
   int _section = 0;
 
   @override
@@ -86,17 +88,21 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
       _error = '';
     });
     try {
-      final results = await Future.wait([
-        _api.getJobs(perPage: 30),
-        _api.getQuotes(perPage: 30),
-      ]);
-      if (!mounted) return;
-      setState(() {
-        _jobs = results[0];
-        _quotes = results[1];
-      });
-    } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      try {
+        final jobs = await _api.getJobs(perPage: 30);
+        if (mounted) setState(() { _jobs = jobs; _jobsError = ''; });
+      } catch (e) {
+        if (mounted) setState(() => _jobsError = e.toString());
+      }
+      try {
+        final quotes = await _api.getQuotes(perPage: 30);
+        if (mounted) setState(() { _quotes = quotes; _quotesError = ''; });
+      } catch (e) {
+        if (mounted) setState(() => _quotesError = e.toString());
+      }
+      if (mounted && _jobs == null && _quotes == null) {
+        setState(() => _error = 'Aap ke staff account ko jobs ya quotations read karne ki permission nahi hai.');
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -114,6 +120,8 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
         _user = null;
         _jobs = null;
         _quotes = null;
+        _jobsError = '';
+        _quotesError = '';
       });
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -289,6 +297,9 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
 
   Widget _jobsList() {
     final items = _jobs?.items ?? const <Map<String, dynamic>>[];
+    if (_jobsError.isNotEmpty && items.isEmpty) {
+      return ListView(children: [const SizedBox(height: 60), Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(_jobsError, textAlign: TextAlign.center)))]);
+    }
     if (items.isEmpty && !_loading) {
       return ListView(children: const [SizedBox(height: 90), Center(child: Text('Koi repair job record nahi mila.'))]);
     }
@@ -329,6 +340,9 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
 
   Widget _quotesList() {
     final items = _quotes?.items ?? const <Map<String, dynamic>>[];
+    if (_quotesError.isNotEmpty && items.isEmpty) {
+      return ListView(children: [const SizedBox(height: 60), Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(_quotesError, textAlign: TextAlign.center)))]);
+    }
     if (items.isEmpty && !_loading) {
       return ListView(children: const [SizedBox(height: 90), Center(child: Text('Koi quotation record nahi mila.'))]);
     }
