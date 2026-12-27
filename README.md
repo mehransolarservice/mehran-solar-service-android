@@ -14,7 +14,7 @@ A Flutter Android customer app for Mehran Solar Service. The app reads published
 ## Zero-cost build route
 1. The project is intended for the separate repository `mehransolarservice/mehran-solar-service-android`. It must remain separate from the existing Manager app repository.
 2. The GitHub Actions workflow builds a release APK whenever code is pushed to `main`.
-3. After a successful workflow, open the run under **Actions** and download the `mehran-solar-service-apk` artifact.
+3. After a successful workflow, open the run under **Actions** and download the `mehran-solar-service-android-apk` artifact.
 4. Extract the ZIP and install `app-release.apk` on your Android phone. Android may ask you to allow installation from that source.
 
 ## Build locally
@@ -41,6 +41,6 @@ The feature branch now includes `lib/shared_api.dart`, a reusable HTTPS client f
 - Logout requests server-side token revocation.
 - The app continues to read public website pages and posts from the WordPress REST API.
 
-The API client is a service layer only at this milestone; it is not yet connected to app screens. Customer registration/login, booking submission, job updates, quotation approval, billing, payments and inventory are not implemented through the shared API yet. These require additional server-side endpoints and authorization tests.
+The Staff tab is now connected to the shared API for secure staff login and read-only repair-job and quotation lists. Jobs and quotations are loaded independently so quote-only accounts do not lose quotation access when they lack job permissions. Customer registration/login, booking submission, job updates, quotation approval, billing, payments and inventory are not implemented through the shared API yet. These require additional server-side endpoints and authorization tests.
 
-The API plugin is in the Manager repository's `feature/shared-database-api` branch. It must be installed on a staging WordPress copy and runtime-tested before Android screens can rely on it. No production deployment or database change is made by this Android feature branch.
+The API plugin is in the Manager repository's `feature/shared-database-api` branch. It must be installed on a staging WordPress copy and runtime-tested before the Staff tab can successfully sign in. Until then, the Staff tab will not connect to the live site. No production deployment or database change is made by this Android feature branch.
