@@ -88,6 +88,9 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
     setState(() {
       _loading = true;
       _error = '';
+      _jobsError = '';
+      _quotesError = '';
+      _requestsError = '';
     });
     try {
       try {
@@ -109,7 +112,7 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
         if (mounted) setState(() => _requestsError = e.toString());
       }
       if (mounted && _jobs == null && _quotes == null && _requests == null) {
-        setState(() => _error = 'Aap ke staff account ko jobs ya quotations read karne ki permission nahi hai.');
+        setState(() => _error = 'Aap ke staff account ko in records ko read karne ki permission nahi hai.');
       }
     } finally {
       if (mounted) setState(() => _loading = false);
