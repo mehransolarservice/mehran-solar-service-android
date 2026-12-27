@@ -19,10 +19,12 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
   Map<String, dynamic>? _user;
   SharedApiPage? _jobs;
   SharedApiPage? _quotes;
+  SharedApiPage? _requests;
   bool _loading = false;
   String _error = '';
   String _jobsError = '';
   String _quotesError = '';
+  String _requestsError = '';
   int _section = 0;
 
   @override
@@ -100,7 +102,13 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
       } catch (e) {
         if (mounted) setState(() => _quotesError = e.toString());
       }
-      if (mounted && _jobs == null && _quotes == null) {
+      try {
+        final requests = await _api.getCustomerRequests(perPage: 30);
+        if (mounted) setState(() { _requests = requests; _requestsError = ''; });
+      } catch (e) {
+        if (mounted) setState(() => _requestsError = e.toString());
+      }
+      if (mounted && _jobs == null && _quotes == null && _requests == null) {
         setState(() => _error = 'Aap ke staff account ko jobs ya quotations read karne ki permission nahi hai.');
       }
     } finally {
@@ -120,8 +128,10 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
         _user = null;
         _jobs = null;
         _quotes = null;
+        _requests = null;
         _jobsError = '';
         _quotesError = '';
+        _requestsError = '';
       });
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
@@ -254,7 +264,8 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
           child: SegmentedButton<int>(
             segments: const [
               ButtonSegment(value: 0, label: Text('Repair Jobs'), icon: Icon(Icons.build)),
-              ButtonSegment(value: 1, label: Text('Quotations'), icon: Icon(Icons.request_quote)),
+              ButtonSegment(value: 1, label: Text('Quotes'), icon: Icon(Icons.request_quote)),
+              ButtonSegment(value: 2, label: Text('Requests'), icon: Icon(Icons.assignment_outlined)),
             ],
             selected: {_section},
             onSelectionChanged: (selection) => setState(() => _section = selection.first),
@@ -265,7 +276,7 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
         Expanded(
           child: RefreshIndicator(
             onRefresh: _loadData,
-            child: _section == 0 ? _jobsList() : _quotesList(),
+            child: _section == 0 ? _jobsList() : (_section == 1 ? _quotesList() : _requestsList()),
           ),
         ),
         Padding(
@@ -330,6 +341,41 @@ class _StaffPortalTabState extends State<StaffPortalTab> {
                 const SizedBox(height: 4),
                 Text(_value(job, 'status'), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
               ],
+            ),
+            isThreeLine: true,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _requestsList() {
+    final items = _requests?.items ?? const <Map<String, dynamic>>[];
+    if (_requestsError.isNotEmpty && items.isEmpty) {
+      return ListView(children: [const SizedBox(height: 60), Center(child: Padding(padding: const EdgeInsets.all(20), child: Text(_requestsError, textAlign: TextAlign.center)))]);
+    }
+    if (items.isEmpty && !_loading) {
+      return ListView(children: const [SizedBox(height: 90), Center(child: Text('Koi customer service request nahi mila.'))]);
+    }
+    return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final request = items[index];
+        return Card(
+          child: ListTile(
+            leading: const CircleAvatar(backgroundColor: Color(0xFFFFF0CE), child: Icon(Icons.assignment_outlined, color: _staffNavy)),
+            title: Text('Request #${_value(request, 'id')} · ${_value(request, 'status')}'),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(
+                '${_value(request, 'customer_name')} · ${_value(request, 'customer_phone')}\n'
+                '${_value(request, 'device_type')} / ${_value(request, 'brand_model')}\n'
+                'Problem: ${_value(request, 'problem')}',
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             isThreeLine: true,
           ),
