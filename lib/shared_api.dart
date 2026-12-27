@@ -59,6 +59,21 @@ class SharedApiClient {
     return user is Map<String, dynamic> ? user : <String, dynamic>{};
   }
 
+  Future<SharedApiPage> getCustomerRequests({
+    int page = 1,
+    int perPage = 20,
+    String status = '',
+    String search = '',
+  }) async {
+    final data = await _authorizedGet('manager/customer-requests', {
+      'page': '$page',
+      'per_page': '$perPage',
+      if (status.isNotEmpty) 'status': status,
+      if (search.isNotEmpty) 'search': search,
+    });
+    return SharedApiPage.fromJson(data);
+  }
+
   Future<SharedApiPage> getJobs({
     int page = 1,
     int perPage = 20,
