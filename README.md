@@ -30,3 +30,17 @@ flutter build apk --release
 - Blog content is fetched live from the public WordPress REST API. The rest of the app is a first implementation and should be tested on a real Android device before public release.
 - GitHub Actions free-tier availability and usage limits are controlled by GitHub.
 - Publishing on Google Play is optional and may require a paid developer registration.
+
+
+## Shared database API integration (feature branch)
+
+The feature branch now includes `lib/shared_api.dart`, a reusable HTTPS client for the companion WordPress API:
+- Staff login uses the existing WordPress staff credentials.
+- Access tokens are stored with `flutter_secure_storage` (Android encrypted storage), never in source code or a plain-text preference.
+- Read-only paginated manager jobs and quotation lists are supported.
+- Logout requests server-side token revocation.
+- The app continues to read public website pages and posts from the WordPress REST API.
+
+The API client is a service layer only at this milestone; it is not yet connected to app screens. Customer registration/login, booking submission, job updates, quotation approval, billing, payments and inventory are not implemented through the shared API yet. These require additional server-side endpoints and authorization tests.
+
+The API plugin is in the Manager repository's `feature/shared-database-api` branch. It must be installed on a staging WordPress copy and runtime-tested before Android screens can rely on it. No production deployment or database change is made by this Android feature branch.
