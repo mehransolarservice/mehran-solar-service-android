@@ -41,6 +41,6 @@ The feature branch now includes `lib/shared_api.dart`, a reusable HTTPS client f
 - Logout requests server-side token revocation.
 - The app continues to read public website pages and posts from the WordPress REST API.
 
-The Staff tab is now connected to the shared API for secure staff login and read-only repair-job and quotation lists. Jobs and quotations are loaded independently so quote-only accounts do not lose quotation access when they lack job permissions. Customer registration/login, booking submission, job updates, quotation approval, billing, payments and inventory are not implemented through the shared API yet. These require additional server-side endpoints and authorization tests.
+The Staff tab is now connected to the shared API for secure staff login and read-only repair-job, quotation and customer service-request lists. Each section loads independently so accounts with narrower permissions can still see the records they are authorized to access. Customer registration/login, booking submission, job updates, quotation approval, billing, payments and inventory are not implemented through the shared API yet. These require additional server-side endpoints and authorization tests.
 
 The API plugin is in the Manager repository's `feature/shared-database-api` branch. It must be installed on a staging WordPress copy and runtime-tested before the Staff tab can successfully sign in. Until then, the Staff tab will not connect to the live site. No production deployment or database change is made by this Android feature branch.
